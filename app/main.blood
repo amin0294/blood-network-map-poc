@@ -1,0 +1,216 @@
+namespace netmap
+
+// Tiny synthetic network-map POC. Learning/demo only.
+// Every edge/hop carries provenance: source, age/latency, confidence, coverage, state.
+// Unknown is a first-class state and never reads as safe.
+
+@derive(Copy, Show, std.Eq)
+pub enum State {
+    Healthy,
+    Affected,
+    Stale,
+    Unknown,
+}
+
+@derive(Copy, Show, std.Eq)
+pub enum Verdict {
+    FaultFound,
+    NoFaultWithinCoverage,
+    UnknownInsufficientEvidence,
+}
+
+pub struct Edge {
+    pub from: str,
+    pub to: str,
+    pub source: str,
+    pub age_min: u64,
+    pub confidence_pct: u64,
+    pub coverage: str,
+    pub state: State,
+}
+
+pub struct Hop {
+    pub seq: u64,
+    pub at: str,
+    pub identity: str,
+    pub t_ms: u64,
+    pub latency_ms: u64,
+    pub source: str,
+    pub confidence_pct: u64,
+    pub state: State,
+    pub note: str,
+}
+
+// Evidence is an effect: diagnosis declares what it needs,
+// tests/main provide a synthetic layer. No real collectors exist here.
+pub service Evidence {
+    fn dns_site_b_answer() -> str
+    fn dns_site_a_answer() -> str
+    fn provider_internal_state() -> str
+}
+
+layer Evidence.Fault: Evidence {
+    fn dns_site_b_answer() -> str { "10.0.9.99 (stale, pre-change)" }
+    fn dns_site_a_answer() -> str { "10.0.1.10 (current)" }
+    fn provider_internal_state() -> str { "unknown: provider boundary, no evidence" }
+}
+
+layer Evidence.Harmless: Evidence {
+    fn dns_site_b_answer() -> str { "10.0.1.10 (current)" }
+    fn dns_site_a_answer() -> str { "10.0.1.10 (current)" }
+    fn provider_internal_state() -> str { "unknown: provider boundary, no evidence" }
+}
+
+pub fn edges() -> Vec<Edge> {
+    let v: Vec<Edge> = []
+    v.push(Edge { from: "user-a", to: "ap-a", source: "WLC association", age_min: 1, confidence_pct: 95, coverage: "site-a wlan", state: State.Healthy })
+    v.push(Edge { from: "user-b", to: "ap-b", source: "WLC association", age_min: 1, confidence_pct: 95, coverage: "site-b wlan", state: State.Healthy })
+    v.push(Edge { from: "ap-a", to: "switch-a", source: "LLDP + MAC table", age_min: 2, confidence_pct: 90, coverage: "site-a lan", state: State.Healthy })
+    v.push(Edge { from: "ap-b", to: "switch-b", source: "LLDP + MAC table", age_min: 2, confidence_pct: 90, coverage: "site-b lan", state: State.Healthy })
+    v.push(Edge { from: "switch-a", to: "sdwan-a", source: "DHCP binding + ARP", age_min: 3, confidence_pct: 85, coverage: "site-a", state: State.Healthy })
+    v.push(Edge { from: "switch-b", to: "sdwan-b", source: "DHCP binding + ARP", age_min: 3, confidence_pct: 85, coverage: "site-b", state: State.Healthy })
+    v.push(Edge { from: "sdwan-a", to: "firewall-nat", source: "SD-WAN tunnel telemetry", age_min: 1, confidence_pct: 90, coverage: "wan", state: State.Healthy })
+    v.push(Edge { from: "sdwan-b", to: "firewall-nat", source: "SD-WAN tunnel telemetry", age_min: 1, confidence_pct: 90, coverage: "wan", state: State.Healthy })
+    v.push(Edge { from: "firewall-nat", to: "dns", source: "NAT session log", age_min: 1, confidence_pct: 80, coverage: "edge", state: State.Healthy })
+    v.push(Edge { from: "dns", to: "lb", source: "DNS answer log", age_min: 4, confidence_pct: 85, coverage: "resolver cohort", state: State.Stale })
+    v.push(Edge { from: "lb", to: "app", source: "LB programmed endpoints", age_min: 1, confidence_pct: 95, coverage: "cloud", state: State.Healthy })
+    v.push(Edge { from: "app", to: "db", source: "trace + flow", age_min: 1, confidence_pct: 90, coverage: "cloud", state: State.Healthy })
+    v.push(Edge { from: "app", to: "idp", source: "IdP auth log", age_min: 2, confidence_pct: 90, coverage: "identity", state: State.Healthy })
+    v.push(Edge { from: "provider-cloud", to: "lb", source: "none (provider boundary)", age_min: 999, confidence_pct: 0, coverage: "none", state: State.Unknown })
+    v
+}
+
+// One request journey, Site B user, forward and return path.
+// Identity changes at NAT (private -> public) and LB (client -> backend conn).
+pub fn journey(fault: bool) -> Vec<Hop> {
+    let dns_state = if fault { State.Affected } else { State.Healthy }
+    let dns_note = if fault { "DIVERGENCE: stale answer 10.0.9.99, intended 10.0.1.10" } else { "answer 10.0.1.10 matches intended" }
+    let v: Vec<Hop> = []
+    v.push(Hop { seq: 1, at: "user-b", identity: "device cert + user session", t_ms: 0, latency_ms: 0, source: "endpoint agent (synthetic)", confidence_pct: 95, state: State.Healthy, note: "request created" })
+    v.push(Hop { seq: 2, at: "ap-b", identity: "MAC (randomised) + RADIUS session", t_ms: 3, latency_ms: 3, source: "WLC association + RADIUS accounting", confidence_pct: 90, state: State.Healthy, note: "radio hop ok" })
+    v.push(Hop { seq: 3, at: "switch-b", identity: "10.20.3.44 (DHCP binding)", t_ms: 5, latency_ms: 2, source: "MAC table + DHCP snooping", confidence_pct: 90, state: State.Healthy, note: "lan hop ok" })
+    v.push(Hop { seq: 4, at: "sdwan-b", identity: "10.20.3.44 in tunnel site-b", t_ms: 21, latency_ms: 16, source: "SD-WAN tunnel telemetry", confidence_pct: 85, state: State.Healthy, note: "wan hop ok" })
+    v.push(Hop { seq: 5, at: "firewall-nat", identity: "NAT 10.20.3.44:51001 -> 203.0.113.7:62001", t_ms: 24, latency_ms: 3, source: "NAT session log", confidence_pct: 80, state: State.Healthy, note: "identity changes at NAT" })
+    v.push(Hop { seq: 6, at: "dns", identity: "resolver cohort site-b", t_ms: 31, latency_ms: 7, source: "DNS answer log", confidence_pct: 85, state: dns_state, note: dns_note })
+    v.push(Hop { seq: 7, at: "provider-cloud", identity: "unknown", t_ms: 45, latency_ms: 14, source: "none (provider boundary)", confidence_pct: 0, state: State.Unknown, note: "unknown segment: provider internal hops not visible" })
+    v.push(Hop { seq: 8, at: "lb", identity: "client 203.0.113.7 -> backend app-2 conn", t_ms: 52, latency_ms: 7, source: "LB connection log", confidence_pct: 90, state: State.Healthy, note: "identity changes at LB" })
+    v.push(Hop { seq: 9, at: "app", identity: "user session + trace id", t_ms: 68, latency_ms: 16, source: "app trace", confidence_pct: 95, state: State.Healthy, note: "app ok" })
+    v.push(Hop { seq: 10, at: "db", identity: "app service account", t_ms: 74, latency_ms: 6, source: "db audit + trace", confidence_pct: 90, state: State.Healthy, note: "query ok" })
+    v.push(Hop { seq: 11, at: "lb-return", identity: "backend app-2 -> client 203.0.113.7", t_ms: 82, latency_ms: 8, source: "LB connection log", confidence_pct: 90, state: State.Healthy, note: "return path" })
+    v.push(Hop { seq: 12, at: "firewall-nat-return", identity: "NAT reverse 203.0.113.7:62001 -> 10.20.3.44:51001", t_ms: 90, latency_ms: 8, source: "NAT session log", confidence_pct: 80, state: State.Healthy, note: "return identity restored" })
+    v.push(Hop { seq: 13, at: "sdwan-b-return", identity: "tunnel site-b", t_ms: 106, latency_ms: 16, source: "SD-WAN tunnel telemetry", confidence_pct: 85, state: State.Healthy, note: "return wan ok" })
+    v.push(Hop { seq: 14, at: "user-b-return", identity: "device cert + user session", t_ms: 111, latency_ms: 5, source: "endpoint agent (synthetic)", confidence_pct: 95, state: dns_state, note: "response received; slow/wrong endpoint if dns stale" })
+    v
+}
+
+pub fn is_stale(e: Edge) -> bool {
+    e.age_min > 30
+}
+
+pub fn verdict(fault_found: bool, unknown_count: u64) -> Verdict {
+    if fault_found {
+        Verdict.FaultFound
+    } else if unknown_count > 0 {
+        // Unknown evidence must never collapse into "safe".
+        Verdict.UnknownInsufficientEvidence
+    } else {
+        Verdict.NoFaultWithinCoverage
+    }
+}
+
+pub fn diagnose() -> str needs { Evidence } {
+    let a = Evidence.dns_site_a_answer()
+    let b = Evidence.dns_site_b_answer()
+    let provider = Evidence.provider_internal_state()
+    let fault = a != b
+    let v = verdict(fault, 1)
+    let out: str = ""
+    out.push("NETWORK MAP (synthetic)\n")
+    out.push("nodes: user-a user-b ap-a ap-b switch-a switch-b sdwan-a sdwan-b firewall-nat dns lb app db idp provider-cloud\n")
+    for e in edges() {
+        let stale_flag = if is_stale(e) { " STALE-EVIDENCE" } else { "" }
+        out.push("edge ${e.from} -> ${e.to} | source=${e.source} age_min=${e.age_min} confidence=${e.confidence_pct}% coverage=${e.coverage} state=${e.state}$stale_flag\n")
+    }
+    out.push("REQUEST JOURNEY (site-b request, hop by hop)\n")
+    for h in journey(fault) {
+        out.push("hop ${h.seq} t=${h.t_ms}ms at=${h.at} latency=${h.latency_ms}ms identity=${h.identity} source=${h.source} confidence=${h.confidence_pct}% state=${h.state} note=${h.note}\n")
+    }
+    out.push("intended: dns answer 10.0.1.10 for all sites (post-change)\n")
+    out.push("programmed: lb endpoints healthy, app/db/idp healthy\n")
+    out.push("observed: site-a dns $a ; site-b dns $b\n")
+    if fault {
+        out.push("AFFECTED cohort: site-b users (user-b ap-b switch-b sdwan-b) via stale dns\n")
+        out.push("HEALTHY cohort: site-a users (user-a ap-a switch-a sdwan-a), lb app db idp\n")
+        out.push("first divergence: hop 6 dns resolver cohort, site-b answer stale vs intended\n")
+        out.push("guilty layer: dns (stale cohort answer), not wan/lan/app\n")
+    } else {
+        out.push("AFFECTED cohort: none\n")
+        out.push("HEALTHY cohort: site-a site-b lb app db idp\n")
+        out.push("first divergence: none detected within coverage\n")
+        out.push("guilty layer: none\n")
+    }
+    out.push("unknown: $provider\n")
+    out.push("verdict: $v\n")
+    out
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    provide { Evidence.Fault } {
+        std.sys.Stdio.write_out(diagnose())?
+    }
+}
+
+test "partial failure: site-b affected, site-a healthy" {
+    provide { Evidence.Fault } {
+        let r = diagnose()
+        assert r.contains("AFFECTED cohort: site-b")
+        assert r.contains("HEALTHY cohort: site-a")
+        assert r.contains("guilty layer: dns")
+        assert r.contains("verdict: Verdict.FaultFound")
+    }
+}
+
+test "request journey is tracked hop by hop with return path" {
+    let hops = journey(true)
+    assert hops.len() == 14
+    assert hops[0].at == "user-b"
+    assert hops[5].at == "dns"
+    assert hops[5].state == State.Affected
+    assert hops[6].state == State.Unknown
+    assert hops[13].at == "user-b-return"
+    provide { Evidence.Fault } {
+        let r = diagnose()
+        assert r.contains("hop 5")
+        assert r.contains("identity changes at NAT")
+        assert r.contains("identity changes at LB")
+        assert r.contains("unknown segment: provider internal hops not visible")
+        assert r.contains("first divergence: hop 6 dns")
+    }
+}
+
+test "harmless change is not flagged" {
+    provide { Evidence.Harmless } {
+        let r = diagnose()
+        assert r.contains("AFFECTED cohort: none")
+        assert r.contains("guilty layer: none")
+        assert !r.contains("DIVERGENCE")
+    }
+}
+
+test "unknown is never safe" {
+    assert verdict(false, 1) == Verdict.UnknownInsufficientEvidence
+    assert verdict(false, 0) == Verdict.NoFaultWithinCoverage
+    assert verdict(true, 1) == Verdict.FaultFound
+    provide { Evidence.Harmless } {
+        let r = diagnose()
+        assert r.contains("unknown: provider boundary")
+        assert r.contains("verdict: Verdict.UnknownInsufficientEvidence")
+    }
+}
+
+test "stale evidence is detected by age" {
+    let fresh = Edge { from: "a", to: "b", source: "test", age_min: 1, confidence_pct: 90, coverage: "test", state: State.Healthy }
+    let old = Edge { from: "a", to: "b", source: "test", age_min: 999, confidence_pct: 0, coverage: "none", state: State.Unknown }
+    assert !is_stale(fresh)
+    assert is_stale(old)
+}

@@ -1,0 +1,88 @@
+{
+  "source": "packet-adapter:synthetic.pcap",
+  "capture_point": "single local capture point only",
+  "packets": 8,
+  "duration_ms": 400.0,
+  "endpoints_mac_ip": [
+    "00:11:22:33:44:55 10.0.9.99",
+    "00:11:22:33:44:55 10.20.3.1",
+    "aa:bb:cc:dd:ee:ff 10.20.3.44"
+  ],
+  "flows": [
+    {
+      "a": "10.20.3.1:53",
+      "b": "10.20.3.44:53000",
+      "proto": "udp",
+      "packets": 2,
+      "bytes": 130,
+      "first_ms": 0.0,
+      "last_ms": 7.0
+    },
+    {
+      "a": "10.0.9.99:443",
+      "b": "10.20.3.44:51001",
+      "proto": "tcp",
+      "packets": 6,
+      "bytes": 384,
+      "first_ms": 10.0,
+      "last_ms": 400.0
+    }
+  ],
+  "dns_events": [
+    {
+      "t_ms": 0.0,
+      "txid": 4660,
+      "is_response": false,
+      "query": "app.example",
+      "answers": [],
+      "server": "10.20.3.1"
+    },
+    {
+      "t_ms": 7.0,
+      "txid": 4660,
+      "is_response": true,
+      "query": "app.example",
+      "answers": [
+        "10.0.9.99"
+      ],
+      "server": "10.20.3.1"
+    }
+  ],
+  "tls_sni": [
+    "app.example"
+  ],
+  "http_hosts": [],
+  "tcp_handshake_rtt_ms": [
+    16.0
+  ],
+  "tcp_retransmissions": 1,
+  "tcp_rst": 1,
+  "unknowns": [
+    "hops beyond capture point (NAT/provider/LB/backend) not visible",
+    "encrypted payload content not inspected or stored",
+    "devices not passing this capture point are invisible; SPAN/TAP needed elsewhere"
+  ],
+  "blood_summary": {
+    "source": "packet-adapter:synthetic.pcap",
+    "packets": 8,
+    "flows": 2,
+    "duration_ms": 400,
+    "dns_query": "app.example",
+    "dns_answer": "10.0.9.99",
+    "tls_sni": "app.example",
+    "http_host": "",
+    "handshake_rtt_ms": 16,
+    "retransmissions": 1,
+    "rst_count": 1,
+    "endpoints": [
+      "00:11:22:33:44:55 10.0.9.99",
+      "00:11:22:33:44:55 10.20.3.1",
+      "aa:bb:cc:dd:ee:ff 10.20.3.44"
+    ],
+    "unknowns": [
+      "hops beyond capture point (NAT/provider/LB/backend) not visible",
+      "encrypted payload content not inspected or stored",
+      "devices not passing this capture point are invisible; SPAN/TAP needed elsewhere"
+    ]
+  }
+}

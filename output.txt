@@ -1,0 +1,40 @@
+NETWORK MAP (synthetic)
+nodes: user-a user-b ap-a ap-b switch-a switch-b sdwan-a sdwan-b firewall-nat dns lb app db idp provider-cloud
+edge user-a -> ap-a | source=WLC association age_min=1 confidence=95% coverage=site-a wlan state=State.Healthy
+edge user-b -> ap-b | source=WLC association age_min=1 confidence=95% coverage=site-b wlan state=State.Healthy
+edge ap-a -> switch-a | source=LLDP + MAC table age_min=2 confidence=90% coverage=site-a lan state=State.Healthy
+edge ap-b -> switch-b | source=LLDP + MAC table age_min=2 confidence=90% coverage=site-b lan state=State.Healthy
+edge switch-a -> sdwan-a | source=DHCP binding + ARP age_min=3 confidence=85% coverage=site-a state=State.Healthy
+edge switch-b -> sdwan-b | source=DHCP binding + ARP age_min=3 confidence=85% coverage=site-b state=State.Healthy
+edge sdwan-a -> firewall-nat | source=SD-WAN tunnel telemetry age_min=1 confidence=90% coverage=wan state=State.Healthy
+edge sdwan-b -> firewall-nat | source=SD-WAN tunnel telemetry age_min=1 confidence=90% coverage=wan state=State.Healthy
+edge firewall-nat -> dns | source=NAT session log age_min=1 confidence=80% coverage=edge state=State.Healthy
+edge dns -> lb | source=DNS answer log age_min=4 confidence=85% coverage=resolver cohort state=State.Stale
+edge lb -> app | source=LB programmed endpoints age_min=1 confidence=95% coverage=cloud state=State.Healthy
+edge app -> db | source=trace + flow age_min=1 confidence=90% coverage=cloud state=State.Healthy
+edge app -> idp | source=IdP auth log age_min=2 confidence=90% coverage=identity state=State.Healthy
+edge provider-cloud -> lb | source=none (provider boundary) age_min=999 confidence=0% coverage=none state=State.Unknown STALE-EVIDENCE
+REQUEST JOURNEY (site-b request, hop by hop)
+hop 1 t=0ms at=user-b latency=0ms identity=device cert + user session source=endpoint agent (synthetic) confidence=95% state=State.Healthy note=request created
+hop 2 t=3ms at=ap-b latency=3ms identity=MAC (randomised) + RADIUS session source=WLC association + RADIUS accounting confidence=90% state=State.Healthy note=radio hop ok
+hop 3 t=5ms at=switch-b latency=2ms identity=10.20.3.44 (DHCP binding) source=MAC table + DHCP snooping confidence=90% state=State.Healthy note=lan hop ok
+hop 4 t=21ms at=sdwan-b latency=16ms identity=10.20.3.44 in tunnel site-b source=SD-WAN tunnel telemetry confidence=85% state=State.Healthy note=wan hop ok
+hop 5 t=24ms at=firewall-nat latency=3ms identity=NAT 10.20.3.44:51001 -> 203.0.113.7:62001 source=NAT session log confidence=80% state=State.Healthy note=identity changes at NAT
+hop 6 t=31ms at=dns latency=7ms identity=resolver cohort site-b source=DNS answer log confidence=85% state=State.Affected note=DIVERGENCE: stale answer 10.0.9.99, intended 10.0.1.10
+hop 7 t=45ms at=provider-cloud latency=14ms identity=unknown source=none (provider boundary) confidence=0% state=State.Unknown note=unknown segment: provider internal hops not visible
+hop 8 t=52ms at=lb latency=7ms identity=client 203.0.113.7 -> backend app-2 conn source=LB connection log confidence=90% state=State.Healthy note=identity changes at LB
+hop 9 t=68ms at=app latency=16ms identity=user session + trace id source=app trace confidence=95% state=State.Healthy note=app ok
+hop 10 t=74ms at=db latency=6ms identity=app service account source=db audit + trace confidence=90% state=State.Healthy note=query ok
+hop 11 t=82ms at=lb-return latency=8ms identity=backend app-2 -> client 203.0.113.7 source=LB connection log confidence=90% state=State.Healthy note=return path
+hop 12 t=90ms at=firewall-nat-return latency=8ms identity=NAT reverse 203.0.113.7:62001 -> 10.20.3.44:51001 source=NAT session log confidence=80% state=State.Healthy note=return identity restored
+hop 13 t=106ms at=sdwan-b-return latency=16ms identity=tunnel site-b source=SD-WAN tunnel telemetry confidence=85% state=State.Healthy note=return wan ok
+hop 14 t=111ms at=user-b-return latency=5ms identity=device cert + user session source=endpoint agent (synthetic) confidence=95% state=State.Affected note=response received; slow/wrong endpoint if dns stale
+intended: dns answer 10.0.1.10 for all sites (post-change)
+programmed: lb endpoints healthy, app/db/idp healthy
+observed: site-a dns 10.0.1.10 (current) ; site-b dns 10.0.9.99 (stale, pre-change)
+AFFECTED cohort: site-b users (user-b ap-b switch-b sdwan-b) via stale dns
+HEALTHY cohort: site-a users (user-a ap-a switch-a sdwan-a), lb app db idp
+first divergence: hop 6 dns resolver cohort, site-b answer stale vs intended
+guilty layer: dns (stale cohort answer), not wan/lan/app
+unknown: unknown: provider boundary, no evidence
+verdict: Verdict.FaultFound

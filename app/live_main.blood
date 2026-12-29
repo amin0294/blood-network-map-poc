@@ -1,0 +1,120 @@
+namespace netmap.live_main
+
+// Live mode: reads collector-produced live-evidence.json and renders the
+// observed VM-local map. It does not collect or scan anything itself.
+
+@derive(std.Json)
+pub struct LiveSummary {
+    pub collected_at: str,
+    pub hostname: str,
+    pub interface_name: str,
+    pub interface_mac: str,
+    pub ipv4: str,
+    pub ipv6: str,
+    pub gateway4: str,
+    pub gateway6: str,
+    pub resolver: str,
+    pub dns_answers: Vec<str>,
+    pub dns_query_ms: u64,
+    pub https_status: u64,
+    pub https_connection_remote_ip: str,
+    pub https_connection_remote_port: u64,
+    pub proxy_configured: bool,
+    pub https_local_ip: str,
+    pub https_local_port: u64,
+    pub https_dns_ms: u64,
+    pub https_connect_ms: u64,
+    pub https_tls_ms: u64,
+    pub https_first_byte_ms: u64,
+    pub https_total_ms: u64,
+    pub socket_total: u64,
+    pub socket_established: u64,
+    pub socket_listening: u64,
+    pub neighbor_count: u64,
+    pub traceroute_state: str,
+    pub unknowns: Vec<str>,
+}
+
+@derive(std.Json)
+pub struct EvidenceFile {
+    pub blood_summary: LiveSummary,
+}
+
+pub fn render_live(s: LiveSummary) -> str {
+    let dns = std.text.join(s.dns_answers, ", ")
+    let proxy_state = if s.proxy_configured { "configured egress proxy" } else { "no proxy configured" }
+    let https_state = if s.https_status == 200 { "Healthy" } else { "Unknown" }
+    let verdict = if s.unknowns.len() > 0 { "UnknownInsufficientEvidence" } else { "NoFaultWithinCoverage" }
+    let out: str = ""
+    out.push("LIVE NETWORK MAP (local VM only, read-only collector)\n")
+    out.push("collected_at: ${s.collected_at} hostname: ${s.hostname}\n")
+    out.push("nodes: vm-${s.hostname} ${s.interface_name} gateway resolver egress-proxy provider-unknown github.com\n")
+    out.push("edge vm -> ${s.interface_name} | source=ip addr/link confidence=100% coverage=this VM state=Healthy identity=${s.ipv4} ${s.ipv6} mac=${s.interface_mac}\n")
+    out.push("edge ${s.interface_name} -> gateway | source=default route + neighbor cache confidence=100% coverage=this VM routing table state=Healthy gateway4=${s.gateway4} gateway6=${s.gateway6} cached_neighbors=${s.neighbor_count}\n")
+    out.push("edge gateway -> resolver | source=/etc/resolv.conf + dig confidence=95% coverage=configured resolver state=Healthy resolver=${s.resolver} github.com=${dns} dns_query_ms=${s.dns_query_ms}\n")
+    out.push("edge vm -> egress-proxy | source=curl connection metadata + proxy env structure confidence=95% coverage=one HTTPS request state=Healthy local=${s.https_local_ip}:${s.https_local_port} remote=${s.https_connection_remote_ip}:${s.https_connection_remote_port} role=$proxy_state\n")
+    out.push("edge egress-proxy -> github.com | source=none confidence=0% coverage=none state=Unknown note=upstream NAT/provider/LB/backend hops not visible\n")
+    out.push("REQUEST JOURNEY (live, observed hops only)\n")
+    out.push("hop 1 t=0ms at=vm interface=${s.interface_name} identity=${s.ipv4}/${s.ipv6} source=ip addr/link confidence=100% state=Healthy note=request origin on this VM\n")
+    out.push("hop 2 t=unknown at=gateway identity=${s.gateway4}/${s.gateway6} source=default route + cached neighbor table confidence=90% state=Healthy note=no gateway latency probe or scan performed\n")
+    out.push("hop 3 t=${s.dns_query_ms}ms at=dns-resolver identity=${s.resolver} source=dig github.com confidence=95% state=Healthy note=answer=$dns; resolver answer may be proxy/synthetic mapping, not proof of direct GitHub endpoint\n")
+    out.push("hop 4 t=${s.https_connect_ms}ms at=egress-proxy identity=${s.https_local_ip}:${s.https_local_port} -> ${s.https_connection_remote_ip}:${s.https_connection_remote_port} source=curl timing/connection metadata confidence=95% state=Healthy note=TCP connection endpoint is proxy, not GitHub backend\n")
+    out.push("hop 5 t=unknown at=provider-upstream identity=unknown source=none confidence=0% state=Unknown note=NAT/provider/LB/internal hops invisible; traceroute=${s.traceroute_state}\n")
+    out.push("hop 6 t=${s.https_tls_ms}ms at=github-tls identity=github.com source=curl TLS timing + certificate verification confidence=90% state=$https_state note=TLS cumulative timing through proxy tunnel\n")
+    out.push("hop 7 t=${s.https_first_byte_ms}ms at=github-https identity=github.com source=curl first-byte timing confidence=95% state=$https_state note=first byte cumulative\n")
+    out.push("hop 8 t=${s.https_total_ms}ms at=vm-return identity=${s.https_local_ip}:${s.https_local_port} source=curl completed response confidence=95% state=$https_state note=https_status=${s.https_status}; return-path hops not directly observed\n")
+    out.push("sockets: total=${s.socket_total} established=${s.socket_established} listening=${s.socket_listening} source=ss counts only confidence=100% coverage=this VM at collection instant\n")
+    out.push("tracked: VM interface/IP/MAC, default gateway, cached neighbors, resolver + DNS answer/timing, proxy connection endpoint, HTTPS status/TLS/first-byte/total timing, socket counts\n")
+    for u in s.unknowns {
+        out.push("unknown: $u\n")
+    }
+    out.push("verdict: $verdict\n")
+    out
+}
+
+pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    provide { std.sys.Host } {
+        let args = std.os.args()
+        let path = if args.len() > 0 { args[0] } else { "../live-evidence.json" }
+        let text = std.sys.Fs.read_text(path)?
+        let evidence = std.json.decode<EvidenceFile>(text)?
+        std.sys.Stdio.write_out(render_live(evidence.blood_summary))?
+    }
+}
+
+test "live render keeps unknown segment and verdict honest" {
+    let s = LiveSummary {
+        collected_at: "2026-12-30T00:00:00Z",
+        hostname: "vm-test",
+        interface_name: "eth0",
+        interface_mac: "00:11:22:33:44:55",
+        ipv4: "192.0.2.2",
+        ipv6: "2001:db8::2",
+        gateway4: "192.0.2.1",
+        gateway6: "2001:db8::1",
+        resolver: "192.0.2.1",
+        dns_answers: ["192.0.2.10"],
+        dns_query_ms: 3,
+        https_status: 200,
+        https_connection_remote_ip: "2001:db8::1",
+        https_connection_remote_port: 8080,
+        proxy_configured: true,
+        https_local_ip: "2001:db8::2",
+        https_local_port: 40000,
+        https_dns_ms: 2,
+        https_connect_ms: 4,
+        https_tls_ms: 90,
+        https_first_byte_ms: 180,
+        https_total_ms: 240,
+        socket_total: 2,
+        socket_established: 1,
+        socket_listening: 0,
+        neighbor_count: 2,
+        traceroute_state: "unknown",
+        unknowns: ["provider hops unknown"],
+    }
+    let r = render_live(s)
+    assert r.contains("hop 5 t=unknown at=provider-upstream")
+    assert r.contains("TCP connection endpoint is proxy, not GitHub backend")
+    assert r.contains("verdict: UnknownInsufficientEvidence")
+}

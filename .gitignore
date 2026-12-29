@@ -1,0 +1,25 @@
+# Blood toolchain + caches (reinstall per README; never commit)
+.blood-toolchain/
+.blood/
+**/.blood/
+__pycache__/
+*.pyc
+.DS_Store
+# Build artifacts
+*.exe
+*.dll
+*.pdb
+*.lib
+*.exp
+*.o
+*.obj
+app/netmap
+# Live run artifacts: may contain local IPs/MACs/hostnames — never publish
+live-evidence.json
+live-map.html
+live-output.txt
+live-run-log.txt
+# Raw captures: regenerate synthetic demo; real captures stay local
+synthetic.pcap
+*.pcap
+*.pcapng

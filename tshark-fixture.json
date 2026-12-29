@@ -1,0 +1,219 @@
+[
+ {
+  "_source": {
+   "layers": {
+    "frame": {
+     "frame.time_epoch": "1767225600.0",
+     "frame.len": "71"
+    },
+    "eth": {
+     "eth.src": "aa:bb:cc:dd:ee:ff",
+     "eth.dst": "00:11:22:33:44:55"
+    },
+    "ip": {
+     "ip.src": "10.20.3.44",
+     "ip.dst": "10.20.3.1"
+    },
+    "udp": {
+     "udp.srcport": "53000",
+     "udp.dstport": "53"
+    },
+    "dns": {
+     "dns.flags.response": "0",
+     "dns.qry.name": "app.example"
+    }
+   }
+  }
+ },
+ {
+  "_source": {
+   "layers": {
+    "frame": {
+     "frame.time_epoch": "1767225600.007",
+     "frame.len": "87"
+    },
+    "eth": {
+     "eth.src": "00:11:22:33:44:55",
+     "eth.dst": "aa:bb:cc:dd:ee:ff"
+    },
+    "ip": {
+     "ip.src": "10.20.3.1",
+     "ip.dst": "10.20.3.44"
+    },
+    "udp": {
+     "udp.srcport": "53",
+     "udp.dstport": "53000"
+    },
+    "dns": {
+     "dns.flags.response": "1",
+     "dns.qry.name": "app.example",
+     "dns.a": [
+      "10.0.9.99"
+     ]
+    }
+   }
+  }
+ },
+ {
+  "_source": {
+   "layers": {
+    "frame": {
+     "frame.time_epoch": "1767225600.01",
+     "frame.len": "54"
+    },
+    "eth": {
+     "eth.src": "aa:bb:cc:dd:ee:ff",
+     "eth.dst": "00:11:22:33:44:55"
+    },
+    "ip": {
+     "ip.src": "10.20.3.44",
+     "ip.dst": "10.0.9.99"
+    },
+    "tcp": {
+     "tcp.srcport": "51001",
+     "tcp.dstport": "443",
+     "tcp.flags": "0x2",
+     "tcp.seq": "1000",
+     "tcp.ack": "0",
+     "tcp.len": "0"
+    }
+   }
+  }
+ },
+ {
+  "_source": {
+   "layers": {
+    "frame": {
+     "frame.time_epoch": "1767225600.026",
+     "frame.len": "54"
+    },
+    "eth": {
+     "eth.src": "00:11:22:33:44:55",
+     "eth.dst": "aa:bb:cc:dd:ee:ff"
+    },
+    "ip": {
+     "ip.src": "10.0.9.99",
+     "ip.dst": "10.20.3.44"
+    },
+    "tcp": {
+     "tcp.srcport": "443",
+     "tcp.dstport": "51001",
+     "tcp.flags": "0x12",
+     "tcp.seq": "2000",
+     "tcp.ack": "1001",
+     "tcp.len": "0"
+    }
+   }
+  }
+ },
+ {
+  "_source": {
+   "layers": {
+    "frame": {
+     "frame.time_epoch": "1767225600.027",
+     "frame.len": "54"
+    },
+    "eth": {
+     "eth.src": "aa:bb:cc:dd:ee:ff",
+     "eth.dst": "00:11:22:33:44:55"
+    },
+    "ip": {
+     "ip.src": "10.20.3.44",
+     "ip.dst": "10.0.9.99"
+    },
+    "tcp": {
+     "tcp.srcport": "51001",
+     "tcp.dstport": "443",
+     "tcp.flags": "0x10",
+     "tcp.seq": "1001",
+     "tcp.ack": "2001",
+     "tcp.len": "0"
+    }
+   }
+  }
+ },
+ {
+  "_source": {
+   "layers": {
+    "frame": {
+     "frame.time_epoch": "1767225600.028",
+     "frame.len": "126"
+    },
+    "eth": {
+     "eth.src": "aa:bb:cc:dd:ee:ff",
+     "eth.dst": "00:11:22:33:44:55"
+    },
+    "ip": {
+     "ip.src": "10.20.3.44",
+     "ip.dst": "10.0.9.99"
+    },
+    "tcp": {
+     "tcp.srcport": "51001",
+     "tcp.dstport": "443",
+     "tcp.flags": "0x18",
+     "tcp.seq": "1001",
+     "tcp.ack": "2001",
+     "tcp.len": "72"
+    },
+    "tls": {
+     "tls.handshake.extensions_server_name": "app.example"
+    }
+   }
+  }
+ },
+ {
+  "_source": {
+   "layers": {
+    "frame": {
+     "frame.time_epoch": "1767225600.18",
+     "frame.len": "126"
+    },
+    "eth": {
+     "eth.src": "aa:bb:cc:dd:ee:ff",
+     "eth.dst": "00:11:22:33:44:55"
+    },
+    "ip": {
+     "ip.src": "10.20.3.44",
+     "ip.dst": "10.0.9.99"
+    },
+    "tcp": {
+     "tcp.srcport": "51001",
+     "tcp.dstport": "443",
+     "tcp.flags": "0x18",
+     "tcp.seq": "1001",
+     "tcp.ack": "2001",
+     "tcp.len": "72"
+    },
+    "tls": {
+     "tls.handshake.extensions_server_name": "app.example"
+    }
+   }
+  }
+ },
+ {
+  "_source": {
+   "layers": {
+    "frame": {
+     "frame.time_epoch": "1767225600.4",
+     "frame.len": "54"
+    },
+    "eth": {
+     "eth.src": "00:11:22:33:44:55",
+     "eth.dst": "aa:bb:cc:dd:ee:ff"
+    },
+    "ip": {
+     "ip.src": "10.0.9.99",
+     "ip.dst": "10.20.3.44"
+    },
+    "tcp": {
+     "tcp.srcport": "443",
+     "tcp.dstport": "51001",
+     "tcp.flags": "0x14",
+     "tcp.seq": "2001",
+     "tcp.ack": "1001",
+     "tcp.len": "0"
+    }
+   }
+  }
+ }
+]

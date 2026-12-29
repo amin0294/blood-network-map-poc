@@ -1,0 +1,14 @@
+PACKET EVIDENCE MAP (Wireshark/tshark or pcap adapter, metadata only)
+source: packet-adapter:synthetic.pcap packets=8 flows=2 duration_ms=400
+hop 1 at=capture-point source=packet capture confidence=100% coverage=this capture point only state=Healthy note=L2 MAC/IP endpoints observed
+endpoint mac/ip: 00:11:22:33:44:55 10.0.9.99
+endpoint mac/ip: 00:11:22:33:44:55 10.20.3.1
+endpoint mac/ip: aa:bb:cc:dd:ee:ff 10.20.3.44
+hop 2 at=dns source=DNS packets confidence=100% state=Observed note=query=app.example answer=10.0.9.99
+hop 3 at=tcp-handshake source=SYN/SYN-ACK timestamps confidence=100% state=Observed note=handshake_rtt_ms=16 retransmissions=1 rst=1
+hop 4 at=tls source=ClientHello SNI (unencrypted) confidence=95% state=Observed note=sni=app.example http_host=
+hop 5 at=beyond-capture-point source=none confidence=0% coverage=none state=Unknown note=NAT/provider/LB/backend hops not in capture
+unknown: hops beyond capture point (NAT/provider/LB/backend) not visible
+unknown: encrypted payload content not inspected or stored
+unknown: devices not passing this capture point are invisible; SPAN/TAP needed elsewhere
+verdict: UnknownInsufficientEvidence
