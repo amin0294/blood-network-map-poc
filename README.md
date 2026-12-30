@@ -76,6 +76,46 @@ Packet evidence is the strongest "observed" evidence at one capture
 point: what the client really sent/received, versus config or intent.
 It fits as an adapter feeding the same evidence model.
 
+### 4. Fluctuation monitor + simulation
+
+One run is a snapshot; continuous runs become a baseline.
+`monitor.py` (stdlib only) samples live-collector evidence (and fresh
+packet evidence when present) every interval, keeps a rolling baseline
+(median of the last 30 normal samples), and alerts only on deviation:
+
+- DNS answer outside the expected pool (`--expected-dns`), or the whole
+  answer set changing vs the known pool (single-answer CDN rotation
+  inside the pool does not alert)
+- HTTPS status >= 400
+- first-byte or handshake-RTT spike: > 3x baseline median **and**
+  > median + floor (500 ms first-byte, 50 ms RTT)
+- retransmissions >= 3 or RSTs >= 2 in the sample window
+- gateway, resolver, or proxy presence changing vs baseline
+
+State machine `normal -> alert -> recovered`: an alert fires once per
+distinct reason set (ongoing repeats are deduplicated), recovery fires
+once when samples clear. Alerts append to `monitor-alerts.jsonl`, a
+human log goes to `monitor-report.txt`, baseline persists in
+`monitor-baseline.json` — all git-ignored (local network details).
+Metadata only, no payload, no secrets. Packet evidence older than
+10 minutes is ignored so a stale capture cannot fake current RTT.
+
+`simulate_monitor.py` runs the same detector over a deterministic
+60-sample timeline (1 sample = 1 minute): normal baseline, harmless
+CDN rotation + jitter, a stale-DNS fault with RTT/first-byte spike and
+retransmission/RST burst, then recovery. `app/monitor_main.blood`
+renders the verdict from `simulation-output.json`.
+
+Verified (2026-12-30): simulation detected the fault at the first
+fault sample (detection latency 0 samples), **0 false alerts** during
+the harmless phase, fault not missed, recovered 1 sample after the
+fault ended. A brief live run on a cloud VM (8 samples, ~6 s apart,
+re-collecting each cycle) stayed normal throughout: DNS answer stable,
+HTTPS 200 every sample, first-byte fluctuating 294-759 ms without
+crossing the spike threshold — i.e. real jitter correctly not alerted.
+That live run proves the loop and baseline work on a real network; it
+does not prove fault detection on real incidents.
+
 ## What it cannot do
 
 - **No real discovery.** Synthetic mode evidence is hardcoded. Live
@@ -145,6 +185,9 @@ coverage, state. Missing evidence is `Unknown`, never safe.
 - `make_synthetic_capture.py` — generates synthetic demo capture + fixture
 - `tshark-fixture.json` — synthetic tshark `-T json` fixture
 - `packet-evidence.json` / `packet-output.txt` — verified packet-mode output
+- `monitor.py` / `simulate_monitor.py` — fluctuation monitor + simulation
+- `app/monitor_main.blood` — Blood verdict rendering for monitor output
+- `simulation-output.txt` / `simulation-output.json` — verified simulation result
 - `output.txt` / `map.html` / `run-log.txt` — verified synthetic-mode output
 - `render_map.py` / `render_live_map.py` — HTML map renderers
 - `.gitignore` — excludes toolchain, caches, live artifacts, raw captures
@@ -200,13 +243,24 @@ python3 packet_adapter.py /tmp/cap.json > packet-evidence.json
 rm /tmp/cap.pcapng /tmp/cap.json
 ```
 
+Monitor + simulation:
+
+```sh
+python3 simulate_monitor.py            # 60-sample deterministic timeline
+cd app && blood run monitor_main.blood -- ../simulation-output.json
+cd ..
+python3 monitor.py --once              # one sample from evidence files
+python3 monitor.py --interval 60 --collect   # continuous, re-collect each cycle
+python3 monitor.py --interval 60 --collect --expected-dns 10.0.1.10,10.0.1.11
+```
+
 ## Verified results (2026-12-30, Blood 0.0.26)
 
-- `BLOOD_NO_VERDICT_CACHE=1 blood test`: **7 passed, 0 failed**
+- `BLOOD_NO_VERDICT_CACHE=1 blood test`: **8 passed, 0 failed**
   (partial-failure cohort split; journey hop-by-hop + return path +
   NAT/LB identity + unknown segment; harmless change not flagged;
   unknown ≠ safe; stale-evidence age; live-mode rendering;
-  packet-evidence rendering). `blood check`: ok. `blood lint`: 0 findings.
+  packet-evidence rendering; monitor verdict rendering). `blood check`: ok. `blood lint`: 0 findings.
 - Synthetic run: 14-hop journey, first divergence hop 6 DNS
   (Site B stale vs intended), guilty layer DNS, verdict `FaultFound`,
   provider boundary explicit unknown. Regenerated output byte-identical
@@ -217,6 +271,11 @@ rm /tmp/cap.pcapng /tmp/cap.json
 - Packet demo: 8 packets, 2 flows, 400 ms; stale DNS answer on the
   wire; handshake RTT 16 ms; TLS SNI present; 1 retransmission; 1 RST.
   pcap and tshark-JSON paths agree on core evidence.
+- Monitor simulation: 60 samples, fault detected at first fault sample
+  (latency 0), 0 false alerts, recovered 1 sample after fault end.
+- Monitor live run: 8 samples on a cloud VM, all normal, HTTPS 200,
+  first-byte 294-759 ms jitter correctly not alerted (raw artifacts
+  git-ignored, identifiers not published).
 
 ## Licensing
 

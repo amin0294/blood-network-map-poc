@@ -23,3 +23,7 @@ live-run-log.txt
 synthetic.pcap
 *.pcap
 *.pcapng
+# Monitor artifacts: baseline/alerts/report contain local network details
+monitor-baseline.json
+monitor-alerts.jsonl
+monitor-report.txt

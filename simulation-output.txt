@@ -1,0 +1,62 @@
+sample 00 [sim+00min] normal dns=['10.0.1.10'] status=200 first_byte=180ms rtt=16ms
+sample 01 [sim+01min] normal dns=['10.0.1.11'] status=200 first_byte=190ms rtt=17ms
+sample 02 [sim+02min] normal dns=['10.0.1.10'] status=200 first_byte=200ms rtt=18ms
+sample 03 [sim+03min] normal dns=['10.0.1.11'] status=200 first_byte=210ms rtt=16ms
+sample 04 [sim+04min] normal dns=['10.0.1.10'] status=200 first_byte=220ms rtt=17ms
+sample 05 [sim+05min] normal dns=['10.0.1.11'] status=200 first_byte=180ms rtt=18ms
+sample 06 [sim+06min] normal dns=['10.0.1.10'] status=200 first_byte=190ms rtt=16ms
+sample 07 [sim+07min] normal dns=['10.0.1.11'] status=200 first_byte=200ms rtt=17ms
+sample 08 [sim+08min] normal dns=['10.0.1.10'] status=200 first_byte=210ms rtt=18ms
+sample 09 [sim+09min] normal dns=['10.0.1.11'] status=200 first_byte=220ms rtt=16ms
+sample 10 [sim+10min] normal dns=['10.0.1.10'] status=200 first_byte=180ms rtt=17ms
+sample 11 [sim+11min] normal dns=['10.0.1.11'] status=200 first_byte=190ms rtt=18ms
+sample 12 [sim+12min] normal dns=['10.0.1.10'] status=200 first_byte=200ms rtt=16ms
+sample 13 [sim+13min] normal dns=['10.0.1.11'] status=200 first_byte=210ms rtt=17ms
+sample 14 [sim+14min] normal dns=['10.0.1.10'] status=200 first_byte=220ms rtt=18ms
+sample 15 [sim+15min] normal dns=['10.0.1.11'] status=200 first_byte=180ms rtt=16ms
+sample 16 [sim+16min] normal dns=['10.0.1.10'] status=200 first_byte=190ms rtt=17ms
+sample 17 [sim+17min] normal dns=['10.0.1.11'] status=200 first_byte=200ms rtt=18ms
+sample 18 [sim+18min] normal dns=['10.0.1.10'] status=200 first_byte=210ms rtt=16ms
+sample 19 [sim+19min] normal dns=['10.0.1.11'] status=200 first_byte=220ms rtt=17ms
+sample 20 [sim+20min] normal dns=['10.0.1.11'] status=200 first_byte=300ms rtt=26ms
+sample 21 [sim+21min] normal dns=['10.0.1.10'] status=200 first_byte=310ms rtt=24ms
+sample 22 [sim+22min] normal dns=['10.0.1.11'] status=200 first_byte=320ms rtt=25ms
+sample 23 [sim+23min] normal dns=['10.0.1.10'] status=200 first_byte=330ms rtt=26ms
+sample 24 [sim+24min] normal dns=['10.0.1.11'] status=200 first_byte=340ms rtt=24ms
+sample 25 [sim+25min] normal dns=['10.0.1.10'] status=200 first_byte=300ms rtt=25ms
+sample 26 [sim+26min] normal dns=['10.0.1.11'] status=200 first_byte=310ms rtt=26ms
+sample 27 [sim+27min] normal dns=['10.0.1.10'] status=200 first_byte=320ms rtt=24ms
+sample 28 [sim+28min] normal dns=['10.0.1.11'] status=200 first_byte=330ms rtt=25ms
+sample 29 [sim+29min] normal dns=['10.0.1.10'] status=200 first_byte=340ms rtt=26ms
+sample 30 [sim+30min] ALERT: dns answer outside expected pool: ['10.0.9.99'] (expected ['10.0.1.10', '10.0.1.11']); first_byte_ms spike: 2400ms vs baseline median 210.0ms; rtt_ms spike: 210ms vs baseline median 18.0ms; tcp retransmissions 6 >= 3; tcp RST 3 >= 2
+sample 31 [sim+31min] alert ongoing (deduplicated)
+sample 32 [sim+32min] alert ongoing (deduplicated)
+sample 33 [sim+33min] alert ongoing (deduplicated)
+sample 34 [sim+34min] alert ongoing (deduplicated)
+sample 35 [sim+35min] alert ongoing (deduplicated)
+sample 36 [sim+36min] alert ongoing (deduplicated)
+sample 37 [sim+37min] alert ongoing (deduplicated)
+sample 38 [sim+38min] alert ongoing (deduplicated)
+sample 39 [sim+39min] alert ongoing (deduplicated)
+sample 40 [sim+40min] alert ongoing (deduplicated)
+sample 41 [sim+41min] alert ongoing (deduplicated)
+sample 42 [sim+42min] alert ongoing (deduplicated)
+sample 43 [sim+43min] alert ongoing (deduplicated)
+sample 44 [sim+44min] alert ongoing (deduplicated)
+sample 45 [sim+45min] RECOVERED: samples back within baseline
+sample 46 [sim+46min] normal dns=['10.0.1.10'] status=200 first_byte=190ms rtt=17ms
+sample 47 [sim+47min] normal dns=['10.0.1.11'] status=200 first_byte=200ms rtt=18ms
+sample 48 [sim+48min] normal dns=['10.0.1.10'] status=200 first_byte=210ms rtt=16ms
+sample 49 [sim+49min] normal dns=['10.0.1.11'] status=200 first_byte=220ms rtt=17ms
+sample 50 [sim+50min] normal dns=['10.0.1.10'] status=200 first_byte=180ms rtt=18ms
+sample 51 [sim+51min] normal dns=['10.0.1.11'] status=200 first_byte=190ms rtt=16ms
+sample 52 [sim+52min] normal dns=['10.0.1.10'] status=200 first_byte=200ms rtt=17ms
+sample 53 [sim+53min] normal dns=['10.0.1.11'] status=200 first_byte=210ms rtt=18ms
+sample 54 [sim+54min] normal dns=['10.0.1.10'] status=200 first_byte=220ms rtt=16ms
+sample 55 [sim+55min] normal dns=['10.0.1.11'] status=200 first_byte=180ms rtt=17ms
+sample 56 [sim+56min] normal dns=['10.0.1.10'] status=200 first_byte=190ms rtt=18ms
+sample 57 [sim+57min] normal dns=['10.0.1.11'] status=200 first_byte=200ms rtt=16ms
+sample 58 [sim+58min] normal dns=['10.0.1.10'] status=200 first_byte=210ms rtt=17ms
+sample 59 [sim+59min] normal dns=['10.0.1.11'] status=200 first_byte=220ms rtt=18ms
+
+SUMMARY {"samples": 60, "fault_window": [30, 44], "first_divergence_sample": 30, "detection_latency_samples": 0, "alert_events": 1, "false_alerts": 0, "missed_fault": false, "recovered_at_sample": 45, "alert_reasons": ["dns answer outside expected pool: ['10.0.9.99'] (expected ['10.0.1.10', '10.0.1.11'])", "first_byte_ms spike: 2400ms vs baseline median 210.0ms", "rtt_ms spike: 210ms vs baseline median 18.0ms", "tcp retransmissions 6 >= 3", "tcp RST 3 >= 2"]}

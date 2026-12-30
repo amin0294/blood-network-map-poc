@@ -1,0 +1,60 @@
+namespace netmap.monitor_main
+
+// Monitor mode: renders the fluctuation-monitor verdict from
+// simulation-output.json (simulate_monitor.py) or a monitor summary with
+// the same blood_summary shape. Detection logic lives in monitor.py;
+// Blood renders the evidence verdict and keeps unknowns explicit.
+
+@derive(std.Json)
+pub struct MonitorSummary {
+    pub samples: u64,
+    pub first_divergence_sample: u64,
+    pub detection_latency_samples: u64,
+    pub alert_events: u64,
+    pub false_alerts: u64,
+    pub recovered_at_sample: u64,
+    pub verdict: str,
+    pub unknowns: Vec<str>,
+}
+
+@derive(std.Json)
+pub struct MonitorFile {
+    pub blood_summary: MonitorSummary,
+}
+
+pub fn render_monitor(s: MonitorSummary) -> str {
+    let out: str = ""
+    out.push("FLUCTUATION MONITOR (baseline vs observed, deduplicated alerts)\n")
+    out.push("samples=${s.samples} first_divergence_sample=${s.first_divergence_sample} detection_latency_samples=${s.detection_latency_samples}\n")
+    out.push("alert_events=${s.alert_events} false_alerts=${s.false_alerts} recovered_at_sample=${s.recovered_at_sample}\n")
+    out.push("state journey: normal -> alert (once, deduplicated) -> recovered\n")
+    for u in s.unknowns {
+        out.push("unknown: $u\n")
+    }
+    out.push("verdict: ${s.verdict}\n")
+    out
+}
+
+pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    provide { std.sys.Host } {
+        let args = std.os.args()
+        let path = if args.len() > 0 { args[0] } else { "../simulation-output.json" }
+        let text = std.sys.Fs.read_text(path)?
+        let evidence = std.json.decode<MonitorFile>(text)?
+        std.sys.Stdio.write_out(render_monitor(evidence.blood_summary))?
+    }
+}
+
+test "monitor render keeps detection numbers and unknown honest" {
+    let s = MonitorSummary {
+        samples: 60, first_divergence_sample: 30, detection_latency_samples: 0,
+        alert_events: 1, false_alerts: 0, recovered_at_sample: 45,
+        verdict: "FaultDetectedAndRecovered",
+        unknowns: ["beyond capture point unknown"],
+    }
+    let text = render_monitor(s)
+    assert text.contains("first_divergence_sample=30")
+    assert text.contains("false_alerts=0")
+    assert text.contains("unknown:")
+    assert text.contains("FaultDetectedAndRecovered")
+}

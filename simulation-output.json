@@ -1,0 +1,486 @@
+{
+  "blood_summary": {
+    "samples": 60,
+    "first_divergence_sample": 30,
+    "detection_latency_samples": 0,
+    "alert_events": 1,
+    "false_alerts": 0,
+    "recovered_at_sample": 45,
+    "verdict": "FaultDetectedAndRecovered",
+    "unknowns": [
+      "simulation only: real capture point, NAT/provider/LB and other cohorts remain unknown"
+    ]
+  },
+  "summary": {
+    "samples": 60,
+    "fault_window": [
+      30,
+      44
+    ],
+    "first_divergence_sample": 30,
+    "detection_latency_samples": 0,
+    "alert_events": 1,
+    "false_alerts": 0,
+    "missed_fault": false,
+    "recovered_at_sample": 45,
+    "alert_reasons": [
+      "dns answer outside expected pool: ['10.0.9.99'] (expected ['10.0.1.10', '10.0.1.11'])",
+      "first_byte_ms spike: 2400ms vs baseline median 210.0ms",
+      "rtt_ms spike: 210ms vs baseline median 18.0ms",
+      "tcp retransmissions 6 >= 3",
+      "tcp RST 3 >= 2"
+    ]
+  },
+  "events": [
+    {
+      "sample_index": 0,
+      "kind": "normal",
+      "ts": "sim+00min",
+      "reasons": []
+    },
+    {
+      "sample_index": 1,
+      "kind": "normal",
+      "ts": "sim+01min",
+      "reasons": []
+    },
+    {
+      "sample_index": 2,
+      "kind": "normal",
+      "ts": "sim+02min",
+      "reasons": []
+    },
+    {
+      "sample_index": 3,
+      "kind": "normal",
+      "ts": "sim+03min",
+      "reasons": []
+    },
+    {
+      "sample_index": 4,
+      "kind": "normal",
+      "ts": "sim+04min",
+      "reasons": []
+    },
+    {
+      "sample_index": 5,
+      "kind": "normal",
+      "ts": "sim+05min",
+      "reasons": []
+    },
+    {
+      "sample_index": 6,
+      "kind": "normal",
+      "ts": "sim+06min",
+      "reasons": []
+    },
+    {
+      "sample_index": 7,
+      "kind": "normal",
+      "ts": "sim+07min",
+      "reasons": []
+    },
+    {
+      "sample_index": 8,
+      "kind": "normal",
+      "ts": "sim+08min",
+      "reasons": []
+    },
+    {
+      "sample_index": 9,
+      "kind": "normal",
+      "ts": "sim+09min",
+      "reasons": []
+    },
+    {
+      "sample_index": 10,
+      "kind": "normal",
+      "ts": "sim+10min",
+      "reasons": []
+    },
+    {
+      "sample_index": 11,
+      "kind": "normal",
+      "ts": "sim+11min",
+      "reasons": []
+    },
+    {
+      "sample_index": 12,
+      "kind": "normal",
+      "ts": "sim+12min",
+      "reasons": []
+    },
+    {
+      "sample_index": 13,
+      "kind": "normal",
+      "ts": "sim+13min",
+      "reasons": []
+    },
+    {
+      "sample_index": 14,
+      "kind": "normal",
+      "ts": "sim+14min",
+      "reasons": []
+    },
+    {
+      "sample_index": 15,
+      "kind": "normal",
+      "ts": "sim+15min",
+      "reasons": []
+    },
+    {
+      "sample_index": 16,
+      "kind": "normal",
+      "ts": "sim+16min",
+      "reasons": []
+    },
+    {
+      "sample_index": 17,
+      "kind": "normal",
+      "ts": "sim+17min",
+      "reasons": []
+    },
+    {
+      "sample_index": 18,
+      "kind": "normal",
+      "ts": "sim+18min",
+      "reasons": []
+    },
+    {
+      "sample_index": 19,
+      "kind": "normal",
+      "ts": "sim+19min",
+      "reasons": []
+    },
+    {
+      "sample_index": 20,
+      "kind": "normal",
+      "ts": "sim+20min",
+      "reasons": []
+    },
+    {
+      "sample_index": 21,
+      "kind": "normal",
+      "ts": "sim+21min",
+      "reasons": []
+    },
+    {
+      "sample_index": 22,
+      "kind": "normal",
+      "ts": "sim+22min",
+      "reasons": []
+    },
+    {
+      "sample_index": 23,
+      "kind": "normal",
+      "ts": "sim+23min",
+      "reasons": []
+    },
+    {
+      "sample_index": 24,
+      "kind": "normal",
+      "ts": "sim+24min",
+      "reasons": []
+    },
+    {
+      "sample_index": 25,
+      "kind": "normal",
+      "ts": "sim+25min",
+      "reasons": []
+    },
+    {
+      "sample_index": 26,
+      "kind": "normal",
+      "ts": "sim+26min",
+      "reasons": []
+    },
+    {
+      "sample_index": 27,
+      "kind": "normal",
+      "ts": "sim+27min",
+      "reasons": []
+    },
+    {
+      "sample_index": 28,
+      "kind": "normal",
+      "ts": "sim+28min",
+      "reasons": []
+    },
+    {
+      "sample_index": 29,
+      "kind": "normal",
+      "ts": "sim+29min",
+      "reasons": []
+    },
+    {
+      "sample_index": 30,
+      "kind": "alert",
+      "ts": "sim+30min",
+      "reasons": [
+        "dns answer outside expected pool: ['10.0.9.99'] (expected ['10.0.1.10', '10.0.1.11'])",
+        "first_byte_ms spike: 2400ms vs baseline median 210.0ms",
+        "rtt_ms spike: 210ms vs baseline median 18.0ms",
+        "tcp retransmissions 6 >= 3",
+        "tcp RST 3 >= 2"
+      ]
+    },
+    {
+      "sample_index": 31,
+      "kind": "alert-ongoing",
+      "ts": "sim+31min",
+      "reasons": [
+        "dns answer outside expected pool: ['10.0.9.99'] (expected ['10.0.1.10', '10.0.1.11'])",
+        "first_byte_ms spike: 2400ms vs baseline median 210.0ms",
+        "rtt_ms spike: 210ms vs baseline median 18.0ms",
+        "tcp retransmissions 6 >= 3",
+        "tcp RST 3 >= 2"
+      ]
+    },
+    {
+      "sample_index": 32,
+      "kind": "alert-ongoing",
+      "ts": "sim+32min",
+      "reasons": [
+        "dns answer outside expected pool: ['10.0.9.99'] (expected ['10.0.1.10', '10.0.1.11'])",
+        "first_byte_ms spike: 2400ms vs baseline median 210.0ms",
+        "rtt_ms spike: 210ms vs baseline median 18.0ms",
+        "tcp retransmissions 6 >= 3",
+        "tcp RST 3 >= 2"
+      ]
+    },
+    {
+      "sample_index": 33,
+      "kind": "alert-ongoing",
+      "ts": "sim+33min",
+      "reasons": [
+        "dns answer outside expected pool: ['10.0.9.99'] (expected ['10.0.1.10', '10.0.1.11'])",
+        "first_byte_ms spike: 2400ms vs baseline median 210.0ms",
+        "rtt_ms spike: 210ms vs baseline median 18.0ms",
+        "tcp retransmissions 6 >= 3",
+        "tcp RST 3 >= 2"
+      ]
+    },
+    {
+      "sample_index": 34,
+      "kind": "alert-ongoing",
+      "ts": "sim+34min",
+      "reasons": [
+        "dns answer outside expected pool: ['10.0.9.99'] (expected ['10.0.1.10', '10.0.1.11'])",
+        "first_byte_ms spike: 2400ms vs baseline median 210.0ms",
+        "rtt_ms spike: 210ms vs baseline median 18.0ms",
+        "tcp retransmissions 6 >= 3",
+        "tcp RST 3 >= 2"
+      ]
+    },
+    {
+      "sample_index": 35,
+      "kind": "alert-ongoing",
+      "ts": "sim+35min",
+      "reasons": [
+        "dns answer outside expected pool: ['10.0.9.99'] (expected ['10.0.1.10', '10.0.1.11'])",
+        "first_byte_ms spike: 2400ms vs baseline median 210.0ms",
+        "rtt_ms spike: 210ms vs baseline median 18.0ms",
+        "tcp retransmissions 6 >= 3",
+        "tcp RST 3 >= 2"
+      ]
+    },
+    {
+      "sample_index": 36,
+      "kind": "alert-ongoing",
+      "ts": "sim+36min",
+      "reasons": [
+        "dns answer outside expected pool: ['10.0.9.99'] (expected ['10.0.1.10', '10.0.1.11'])",
+        "first_byte_ms spike: 2400ms vs baseline median 210.0ms",
+        "rtt_ms spike: 210ms vs baseline median 18.0ms",
+        "tcp retransmissions 6 >= 3",
+        "tcp RST 3 >= 2"
+      ]
+    },
+    {
+      "sample_index": 37,
+      "kind": "alert-ongoing",
+      "ts": "sim+37min",
+      "reasons": [
+        "dns answer outside expected pool: ['10.0.9.99'] (expected ['10.0.1.10', '10.0.1.11'])",
+        "first_byte_ms spike: 2400ms vs baseline median 210.0ms",
+        "rtt_ms spike: 210ms vs baseline median 18.0ms",
+        "tcp retransmissions 6 >= 3",
+        "tcp RST 3 >= 2"
+      ]
+    },
+    {
+      "sample_index": 38,
+      "kind": "alert-ongoing",
+      "ts": "sim+38min",
+      "reasons": [
+        "dns answer outside expected pool: ['10.0.9.99'] (expected ['10.0.1.10', '10.0.1.11'])",
+        "first_byte_ms spike: 2400ms vs baseline median 210.0ms",
+        "rtt_ms spike: 210ms vs baseline median 18.0ms",
+        "tcp retransmissions 6 >= 3",
+        "tcp RST 3 >= 2"
+      ]
+    },
+    {
+      "sample_index": 39,
+      "kind": "alert-ongoing",
+      "ts": "sim+39min",
+      "reasons": [
+        "dns answer outside expected pool: ['10.0.9.99'] (expected ['10.0.1.10', '10.0.1.11'])",
+        "first_byte_ms spike: 2400ms vs baseline median 210.0ms",
+        "rtt_ms spike: 210ms vs baseline median 18.0ms",
+        "tcp retransmissions 6 >= 3",
+        "tcp RST 3 >= 2"
+      ]
+    },
+    {
+      "sample_index": 40,
+      "kind": "alert-ongoing",
+      "ts": "sim+40min",
+      "reasons": [
+        "dns answer outside expected pool: ['10.0.9.99'] (expected ['10.0.1.10', '10.0.1.11'])",
+        "first_byte_ms spike: 2400ms vs baseline median 210.0ms",
+        "rtt_ms spike: 210ms vs baseline median 18.0ms",
+        "tcp retransmissions 6 >= 3",
+        "tcp RST 3 >= 2"
+      ]
+    },
+    {
+      "sample_index": 41,
+      "kind": "alert-ongoing",
+      "ts": "sim+41min",
+      "reasons": [
+        "dns answer outside expected pool: ['10.0.9.99'] (expected ['10.0.1.10', '10.0.1.11'])",
+        "first_byte_ms spike: 2400ms vs baseline median 210.0ms",
+        "rtt_ms spike: 210ms vs baseline median 18.0ms",
+        "tcp retransmissions 6 >= 3",
+        "tcp RST 3 >= 2"
+      ]
+    },
+    {
+      "sample_index": 42,
+      "kind": "alert-ongoing",
+      "ts": "sim+42min",
+      "reasons": [
+        "dns answer outside expected pool: ['10.0.9.99'] (expected ['10.0.1.10', '10.0.1.11'])",
+        "first_byte_ms spike: 2400ms vs baseline median 210.0ms",
+        "rtt_ms spike: 210ms vs baseline median 18.0ms",
+        "tcp retransmissions 6 >= 3",
+        "tcp RST 3 >= 2"
+      ]
+    },
+    {
+      "sample_index": 43,
+      "kind": "alert-ongoing",
+      "ts": "sim+43min",
+      "reasons": [
+        "dns answer outside expected pool: ['10.0.9.99'] (expected ['10.0.1.10', '10.0.1.11'])",
+        "first_byte_ms spike: 2400ms vs baseline median 210.0ms",
+        "rtt_ms spike: 210ms vs baseline median 18.0ms",
+        "tcp retransmissions 6 >= 3",
+        "tcp RST 3 >= 2"
+      ]
+    },
+    {
+      "sample_index": 44,
+      "kind": "alert-ongoing",
+      "ts": "sim+44min",
+      "reasons": [
+        "dns answer outside expected pool: ['10.0.9.99'] (expected ['10.0.1.10', '10.0.1.11'])",
+        "first_byte_ms spike: 2400ms vs baseline median 210.0ms",
+        "rtt_ms spike: 210ms vs baseline median 18.0ms",
+        "tcp retransmissions 6 >= 3",
+        "tcp RST 3 >= 2"
+      ]
+    },
+    {
+      "sample_index": 45,
+      "kind": "recovered",
+      "ts": "sim+45min",
+      "reasons": []
+    },
+    {
+      "sample_index": 46,
+      "kind": "normal",
+      "ts": "sim+46min",
+      "reasons": []
+    },
+    {
+      "sample_index": 47,
+      "kind": "normal",
+      "ts": "sim+47min",
+      "reasons": []
+    },
+    {
+      "sample_index": 48,
+      "kind": "normal",
+      "ts": "sim+48min",
+      "reasons": []
+    },
+    {
+      "sample_index": 49,
+      "kind": "normal",
+      "ts": "sim+49min",
+      "reasons": []
+    },
+    {
+      "sample_index": 50,
+      "kind": "normal",
+      "ts": "sim+50min",
+      "reasons": []
+    },
+    {
+      "sample_index": 51,
+      "kind": "normal",
+      "ts": "sim+51min",
+      "reasons": []
+    },
+    {
+      "sample_index": 52,
+      "kind": "normal",
+      "ts": "sim+52min",
+      "reasons": []
+    },
+    {
+      "sample_index": 53,
+      "kind": "normal",
+      "ts": "sim+53min",
+      "reasons": []
+    },
+    {
+      "sample_index": 54,
+      "kind": "normal",
+      "ts": "sim+54min",
+      "reasons": []
+    },
+    {
+      "sample_index": 55,
+      "kind": "normal",
+      "ts": "sim+55min",
+      "reasons": []
+    },
+    {
+      "sample_index": 56,
+      "kind": "normal",
+      "ts": "sim+56min",
+      "reasons": []
+    },
+    {
+      "sample_index": 57,
+      "kind": "normal",
+      "ts": "sim+57min",
+      "reasons": []
+    },
+    {
+      "sample_index": 58,
+      "kind": "normal",
+      "ts": "sim+58min",
+      "reasons": []
+    },
+    {
+      "sample_index": 59,
+      "kind": "normal",
+      "ts": "sim+59min",
+      "reasons": []
+    }
+  ]
+}
